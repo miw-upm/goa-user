@@ -2,6 +2,7 @@ package es.upm.api.resources;
 
 import es.upm.api.data.entities.Province;
 import es.upm.api.data.entities.User;
+import es.upm.api.resources.dtos.AccessLinkResponseDto;
 import es.upm.api.resources.dtos.DataProcessingConsentCreationDto;
 import es.upm.api.resources.dtos.ProvincesResponseDto;
 import es.upm.api.resources.dtos.UserAndConsentUpdatingDto;
@@ -32,6 +33,7 @@ public class UserResource {
     public static final String SCOPE_ID_ID_ID_TOKEN_ID = "/{scope}/{id}/{token}";
     public static final String PROVINCES = "/provinces";
     public static final String FULL = "/full";
+    public static final String EDIT_PROFILE_LINK = "/edit-profile-link";
 
     private final UserService userService;
 
@@ -40,6 +42,12 @@ public class UserResource {
     public void create(@Valid @RequestBody UserDto userDto) {
         userDto.doDefault();
         this.userService.create(userDto.toDomain());
+    }
+
+    @PreAuthorize(Security.ADMIN_MANAGER_LAWYER_OPERATOR)
+    @PostMapping(Validations.ID_WITH_UUID + EDIT_PROFILE_LINK)
+    public AccessLinkResponseDto createEditProfileLink(@PathVariable UUID id) {
+        return new AccessLinkResponseDto(this.userService.createEditProfileLink(id));
     }
 
     @PreAuthorize(Security.ADMIN_MANAGER_LAWYER_OPERATOR_URL_TOKEN)
