@@ -42,6 +42,7 @@ public class AccessLinkResponseDto {
                 .id(this.getId())
                 .urlId(this.getUrlId())
                 .fullName(this.getFullName())
+                .createdAt(this.getCreatedAt())
                 .lastUsedAt(this.getLastUsedAt())
                 .expiresAt(this.getExpiresAt())
                 .remainingUses(this.getRemainingUses())
