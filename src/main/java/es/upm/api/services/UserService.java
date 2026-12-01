@@ -127,6 +127,10 @@ public class UserService {
         };
     }
 
+    public AccessLinkCreationResult createEditProfileLink(UUID id) {
+        return this.accessLinkService.createForUser(id, SCOPE_EDIT_PROFILE);
+    }
+
     public User readById(UUID id) {
         User user = this.userRepository.findById(id)
                 .orElseThrow(() -> new NotFoundException("The id don't exist: " + id));

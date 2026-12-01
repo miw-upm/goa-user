@@ -32,14 +32,24 @@ public class AccessLinkService {
     private final HashService hashService;
 
     public AccessLinkCreationResult create(String mobile, String scope, UUID documentId, LocalDateTime expiresAt) {
+        User user = this.userRepository.findByMobile(mobile)
+                .orElseThrow(() -> new NotFoundException("User not found: " + mobile));
+        return this.create(user, scope, documentId, expiresAt);
+    }
+
+    AccessLinkCreationResult createForUser(UUID userId, String scope) {
+        User user = this.userRepository.findById(userId)
+                .orElseThrow(() -> new NotFoundException("User not found: " + userId));
+        return this.create(user, scope, null, null);
+    }
+
+    private AccessLinkCreationResult create(User user, String scope, UUID documentId, LocalDateTime expiresAt) {
         LocalDateTime now = LocalDateTime.now();
         int usageLimit = expiresAt == null ? TOKEN_USAGE_LIMIT : CUSTOM_EXPIRATION_USAGE_LIMIT;
 
         if (expiresAt == null) {
             expiresAt = now.plusDays(TOKEN_DURATION_DAYS);
         }
-        User user = this.userRepository.findByMobile(mobile)
-                .orElseThrow(() -> new NotFoundException("User not found: " + mobile));
         if (!CUSTOMER.equals(user.getRole())) {
             throw new ClientBusinessException("Sólo se pueden crear enlaces a los clientes");
         }
