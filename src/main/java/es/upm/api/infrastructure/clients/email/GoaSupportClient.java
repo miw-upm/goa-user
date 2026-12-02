@@ -22,6 +22,6 @@ public interface GoaSupportClient {
 
     record CompanyProfile(String tradeName, String legalName, String streetAddress, String postalCode, String city,
                           String province, String countryCode, String phone, String contactEmail, String privacyEmail,
-                          String website) {
+                          String website, String taxId, String privacyPolicyUrl) {
     }
 }

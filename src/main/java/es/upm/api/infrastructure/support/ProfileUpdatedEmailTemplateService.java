@@ -38,7 +38,8 @@ public class ProfileUpdatedEmailTemplateService {
                 Map.entry("COMPANY_LEGAL_NAME", HtmlUtils.htmlEscape(company.legalName())),
                 Map.entry("COMPANY_ADDRESS", HtmlUtils.htmlEscape(company.streetAddress())),
                 Map.entry("COMPANY_PHONE", HtmlUtils.htmlEscape(company.phone())),
-                Map.entry("PRIVACY_EMAIL", HtmlUtils.htmlEscape(company.privacyEmail()))
+                Map.entry("PRIVACY_EMAIL", HtmlUtils.htmlEscape(company.privacyEmail())),
+                Map.entry("PRIVACY_POLICY_URL", HtmlUtils.htmlEscape(company.privacyPolicyUrl()))
         ));
         return Email.builder()
                 .to(to)

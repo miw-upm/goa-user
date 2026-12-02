@@ -39,12 +39,15 @@ public class LegalPolicyService {
         }
 
         CompanyProfile company = this.companyProfileService.read();
-        if (company == null || !StringUtils.hasText(company.legalName()) || !StringUtils.hasText(company.privacyEmail())) {
+        if (company == null || !StringUtils.hasText(company.legalName()) || !StringUtils.hasText(company.privacyEmail())
+                || !StringUtils.hasText(company.taxId()) || !StringUtils.hasText(company.privacyPolicyUrl())) {
             throw new InfrastructureException("No están disponibles los datos del responsable del tratamiento");
         }
 
         String[] sections = html.replace("{{LEGAL_NAME}}", HtmlUtils.htmlEscape(company.legalName()))
                 .replace("{{PRIVACY_EMAIL}}", HtmlUtils.htmlEscape(company.privacyEmail()))
+                .replace("{{TAX_ID}}", HtmlUtils.htmlEscape(company.taxId()))
+                .replace("{{PRIVACY_POLICY_URL}}", HtmlUtils.htmlEscape(company.privacyPolicyUrl()))
                 .split(SECTION_SEPARATOR, -1);
         if (sections.length != 3 || Arrays.stream(sections).anyMatch(String::isBlank)) {
             throw new InfrastructureException("La política LOPD vigente no contiene las tres secciones requeridas");
