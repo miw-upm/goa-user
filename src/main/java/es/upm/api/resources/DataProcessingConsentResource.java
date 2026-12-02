@@ -1,5 +1,6 @@
 package es.upm.api.resources;
 
+import es.upm.api.infrastructure.support.LegalPolicyService;
 import es.upm.api.resources.dtos.DataProcessingConsentResponseDto;
 import es.upm.api.services.DataProcessingConsentService;
 import es.upm.api.services.criteria.DataProcessingConsentFindCriteria;
@@ -20,8 +21,16 @@ import java.util.UUID;
 @Log4j2
 public class DataProcessingConsentResource {
     public static final String CONSENTS = "/consents";
+    public static final String POLICY = "/policy";
 
     private final DataProcessingConsentService dataProcessingConsentService;
+    private final LegalPolicyService legalPolicyService;
+
+    @PreAuthorize(Security.ALL)
+    @GetMapping(POLICY)
+    public LegalPolicyService.LegalPolicy readCurrentPolicy() {
+        return this.legalPolicyService.readCurrentPolicy();
+    }
 
     @GetMapping(Validations.ID_WITH_UUID)
     public DataProcessingConsentResponseDto read(@PathVariable UUID id) {
