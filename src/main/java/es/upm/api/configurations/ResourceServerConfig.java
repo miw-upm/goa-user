@@ -47,6 +47,7 @@ public class ResourceServerConfig {
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers(HttpMethod.POST, UserResource.USERS).permitAll()
                         .requestMatchers(HttpMethod.GET, UserResource.USERS + UserResource.PROVINCES).permitAll()
+                        .requestMatchers(HttpMethod.GET, DataProcessingConsentResource.CONSENTS + DataProcessingConsentResource.POLICY).permitAll()
                         .requestMatchers(HttpMethod.GET, UserResource.USERS + "/*/*/*").permitAll()
                         .requestMatchers(HttpMethod.PUT, UserResource.USERS + "/*/*/*").permitAll()
                         .anyRequest().authenticated()
