@@ -1,7 +1,8 @@
 spring:
-  data:
-    mongodb:
-      uri: ${MONGODB_URI}
+  mongodb:
+    uri: ${MONGODB_URI}
+    representation:
+      uuid: standard
   security:
     oauth2:
       authorizationserver:
