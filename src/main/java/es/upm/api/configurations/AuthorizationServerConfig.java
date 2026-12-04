@@ -216,31 +216,31 @@ public class AuthorizationServerConfig {  // Generate tokens OAuth2
     @Bean
     public OAuth2TokenCustomizer<JwtEncodingContext> oAuth2TokenCustomizerByRolesAndName() {
         return context -> {
-            if (OAuth2TokenType.ACCESS_TOKEN.equals(context.getTokenType())) {
-                Set<String> roles = new HashSet<>();
-                if (context.getPrincipal() != null
-                        && context.getPrincipal().getAuthorities() != null
-                        && !context.getPrincipal().getAuthorities().isEmpty()) {
-                    roles.addAll(
-                            context.getPrincipal().getAuthorities().stream()
-                                    .map(GrantedAuthority::getAuthority)
-                                    .map(Role::from)
-                                    .map(Role::jwtClaimValue)
-                                    .collect(Collectors.toSet())
-                    ); //OAuth2Scope of user
-                    Object principal = context.getPrincipal().getPrincipal();
-                    if (principal instanceof AuthUser authUser) {
-                        context.getClaims().claim("name", authUser.getFirstName());
-                    }
-                } else if (context.getAuthorizationGrant() instanceof OAuth2ClientCredentialsAuthenticationToken clientCredentialsToken) {
-                    String roleParam = (String) clientCredentialsToken.getAdditionalParameters().get("role");
-                    if (roleParam == null || roleParam.isBlank()) {
-                        throw new OAuth2AuthenticationException("Invalid token: missing role");
-                    }
-                    roles.add(Role.from(roleParam).jwtClaimValue());
-                }
-                context.getClaims().claim("roles", String.join(" ", roles));
+            if (!OAuth2TokenType.ACCESS_TOKEN.equals(context.getTokenType())) {
+                return;
             }
+
+            Set<String> roles = new HashSet<>();
+            if (context.getAuthorizationGrant() instanceof OAuth2ClientCredentialsAuthenticationToken clientCredentialsToken) {
+                String roleParam = (String) clientCredentialsToken.getAdditionalParameters().get("role");
+                if (roleParam == null || roleParam.isBlank()) {
+                    throw new OAuth2AuthenticationException("Invalid token: missing role");
+                }
+                roles.add(Role.from(roleParam).jwtClaimValue());
+            } else if (context.getPrincipal() != null) {
+                roles.addAll(context.getPrincipal().getAuthorities().stream()
+                        .map(GrantedAuthority::getAuthority)
+                        .filter(authority -> authority != null && authority.startsWith(Role.PREFIX))
+                        .map(Role::from)
+                        .map(Role::jwtClaimValue)
+                        .collect(Collectors.toSet()));
+
+                if (context.getPrincipal().getPrincipal() instanceof AuthUser authUser) {
+                    context.getClaims().claim("name", authUser.getFirstName());
+                }
+            }
+
+            context.getClaims().claim("roles", String.join(" ", roles));
         };
     }
 
