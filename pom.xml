@@ -55,7 +55,7 @@
         <!-- Official Plugin Sonar -->
         <sonar-maven-plugin-version>5.9.0.7382</sonar-maven-plugin-version>
         <!-- OpenAPI -->
-        <springdoc-openapi-starter-webmvc-ui.version>3.0.3</springdoc-openapi-starter-webmvc-ui.version>
+        <springdoc-openapi-starter-webmvc-ui.version>3.2.1</springdoc-openapi-starter-webmvc-ui.version>
         <!-- mongodb -->
         <de.flapdoodle.embed.mongo.spring4x.version>4.33.0</de.flapdoodle.embed.mongo.spring4x.version>
         <!-- Spring cloud -->
