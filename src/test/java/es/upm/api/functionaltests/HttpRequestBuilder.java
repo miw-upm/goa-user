@@ -2,7 +2,7 @@ package es.upm.api.functionaltests;
 
 import es.upm.api.configurations.OAuth2Scope;
 import es.upm.api.data.entities.Role;
-import org.springframework.boot.test.web.client.TestRestTemplate;
+import org.springframework.boot.resttestclient.TestRestTemplate;
 import org.springframework.http.*;
 import org.springframework.util.LinkedMultiValueMap;
 import org.springframework.util.MultiValueMap;
