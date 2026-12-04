@@ -24,6 +24,7 @@ public class CurrentUser {
 
     public Role getRole() {
         return this.getAuthorities()
+                .filter(authority -> authority.startsWith(Role.PREFIX))
                 .findFirst()
                 .map(Role::from)
                 .orElse(Role.ANONYMOUS);
