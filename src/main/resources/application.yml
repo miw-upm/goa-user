@@ -17,6 +17,8 @@ spring:
     name: goa-user
   profiles:
     default: dev
+  mongodb:
+    representation:
   output:
     ansi:
       enabled: ALWAYS
