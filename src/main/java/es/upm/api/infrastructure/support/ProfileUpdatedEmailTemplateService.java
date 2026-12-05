@@ -1,6 +1,6 @@
 package es.upm.api.infrastructure.support;
 
-import es.upm.api.infrastructure.clients.email.GoaSupportClient.CompanyProfile;
+import es.upm.api.infrastructure.clients.support.GoaSupportClient.CompanyProfile;
 import es.upm.miw.device.DeviceInfo;
 import es.upm.miw.exception.InfrastructureException;
 import es.upm.miw.mail.Email;

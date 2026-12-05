@@ -1,6 +1,6 @@
 package es.upm.api.infrastructure.support;
 
-import es.upm.api.infrastructure.clients.email.GoaSupportClient.CompanyProfile;
+import es.upm.api.infrastructure.clients.support.GoaSupportClient.CompanyProfile;
 import es.upm.miw.exception.InfrastructureException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.core.io.Resource;
@@ -53,9 +53,6 @@ public class LegalPolicyService {
             throw new InfrastructureException("La política LOPD vigente no contiene las tres secciones requeridas");
         }
         return new LegalPolicy(sections[0].strip(), sections[1].strip(), sections[2].strip());
-    }
-
-    public record LegalPolicy(String information, String acceptance, String promotions) {
     }
 
     public String currentPolicyVersion() {

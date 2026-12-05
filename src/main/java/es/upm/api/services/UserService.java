@@ -1,10 +1,10 @@
 package es.upm.api.services;
 
-import es.upm.api.configurations.CurrentUser;
 import es.upm.api.data.daos.UserRepository;
 import es.upm.api.data.entities.Role;
 import es.upm.api.data.entities.User;
-import es.upm.api.infrastructure.clients.email.GoaSupportClient;
+import es.upm.api.infrastructure.clients.support.GoaSupportClient;
+import es.upm.api.infrastructure.support.CurrentUser;
 import es.upm.api.infrastructure.support.EncryptionService;
 import es.upm.api.infrastructure.support.HashService;
 import es.upm.api.infrastructure.support.ProfileUpdatedEmailTemplateService;

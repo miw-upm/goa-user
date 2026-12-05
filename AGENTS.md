@@ -1,7 +1,7 @@
 # Guia de estilo y arquitectura - GOA User (v4)
 
 Documento normativo para contribuir en `goa-user`.
-Esta version refleja el estado real del codigo (auditoria: 2026-04-30).
+Esta version refleja el estado real del codigo (auditoria: 2026-12-05).
 
 ## Niveles de regla
 
@@ -14,14 +14,14 @@ Esta version refleja el estado real del codigo (auditoria: 2026-04-30).
 Sistema de microservicios con Eureka + API Gateway + servicios Spring Boot.
 
 ```text
-eureka
-  ->
-gateway
-  ->
-microservicios (goa-user, goa-support, ...)
-  <-
-commons (goa-commons)
+Cliente HTTP -> API Gateway -> microservicio de destino
+
+API Gateway    -> Eureka (consulta de instancias)
+Microservicios -> Eureka (registro de instancias)
 ```
+
+El gateway usa el registro de Eureka para localizar el destino y le envia directamente la peticion HTTP.
+Los microservicios incorporan `goa-commons` como dependencia Maven.
 
 ## Estructura real del microservicio
 
@@ -35,7 +35,7 @@ es.upm.api/
   infrastructure/
     support/
     clients/
-      email/
+      support/
   resources/
     dtos/
     httperrors/
@@ -79,6 +79,9 @@ DTOs actuales:
 - `AccessLinkResponseDto`
 - `ProvincesResponseDto`
 
+`GET /consents/policy` devuelve el record `infrastructure.support.LegalPolicy`, compartido con
+`LegalPolicyService`. Sus tres campos son `information`, `acceptance` y `promotions`.
+
 ## Criterios
 
 - DEBE vivir en `services.criteria`.
@@ -94,11 +97,16 @@ DTOs actuales:
 - DEBE lanzar `NotFoundException` en `read/update/delete` cuando no exista recurso.
 - DEBERIA encapsular invariantes en metodos privados (`assertXxx`, `validateXxx`, etc.).
 
+- En la busqueda de enlaces, un filtro de cliente con texto y sin coincidencias devuelve una lista vacia.
+
 ## Persistencia (Mongo)
 
 - DEBE usar `MongoRepository` + `RepositoryCustom` + `RepositoryCustomImpl` en el mismo paquete.
 - DEBERIA usar `MongoTemplate` + `Criteria` para consultas complejas.
 - DEBE usar convenciones Spring Data en metodos simples (`findByX`, `existsByX`, etc.).
+
+- `spring.mongodb.representation.uuid=java-legacy` conserva la lectura de los UUID historicos de usuarios.
+- `findUnexpiredByUserIdsAndScope` selecciona enlaces por fecha de caducidad; puede incluir enlaces sin usar o con los usos agotados.
 
 ## Entidades
 
@@ -122,15 +130,18 @@ Enums de dominio:
 - NO DEBE contener logica de negocio.
 - Servicios actuales:
   - `EncryptionService`
+  - `HashService`
+  - `CompanyProfileService`
   - `LegalPolicyService`
   - `ProfileUpdatedEmailTemplateService`
+- `CurrentUser` es un componente inyectable que consulta el contexto de Spring Security para obtener el rol y el movil de quien hace la peticion.
 
 ## Infrastructure clients
 
 - DEBE contener clientes/adaptadores de salida a otros microservicios.
 - DEBE aislar detalles de protocolo/integracion (Feign, headers, etc.).
 - Cliente actual:
-  - `infrastructure.clients.email.GoaSupportClient`
+  - `infrastructure.clients.support.GoaSupportClient` consulta el perfil de empresa y solicita el envio de correo HTML a `goa-support` mediante Feign.
 
 ## Seguridad
 
@@ -140,6 +151,10 @@ Enums de dominio:
 - DEBERIA mantener coherencia entre:
   - reglas de `@PreAuthorize` en resources
   - reglas de permitidos en `ResourceServerConfig`.
+
+- En la actualizacion administrativa, `UserService.update` comprueba que quien edita puede gestionar tanto el rol actual de la cuenta como el rol solicitado.
+- `LoggingFilter` se activa solo en `dev`. En el perfil `prod`, el logger `es.upm.api` tiene nivel `WARN`.
+- Si falla la comparacion de un token, `HashService.assertMatches` lanza `UnauthorizedException` con un mensaje que omite el token y su hash.
 
 ## Excepciones y errores
 
@@ -169,8 +184,9 @@ Reglas:
 ## Tecnologia y build
 
 - Java objetivo del proyecto: **21**.
-- Spring Boot: `3.5.x`.
-- Spring Cloud: `2025.0.x`.
+- Spring Boot: `4.2.0`.
+- Spring Cloud: `2026.0.0`.
+- `goa-commons`: `1.14.0`, definida en `goa-commons.version`.
 - Lombok: `@Data`, `@Builder`, `@RequiredArgsConstructor`, `@Log4j2`.
 - Conversion DTO <-> entidad con `BeanUtils.copyProperties` y builders.
 
