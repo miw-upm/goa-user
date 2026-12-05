@@ -57,8 +57,10 @@ public class UserService {
     }
 
     public User update(UUID id, User user) {
+        User existing = this.readById(id);
+        this.validateAuthorizedRole(existing.getRole());
         this.validateAuthorizedRole(user.getRole());
-        return this.updateUser(id, user);
+        return this.updateUser(existing, user);
     }
 
     public User updateByUrlIdWithToken(String scope, String urlId, String token, User user, boolean dataProcessingAccepted,
@@ -74,7 +76,7 @@ public class UserService {
         user.setActive(retrieverUser.getActive());
         boolean profileChanged = !EqualsBuilder.reflectionEquals(retrieverUser, user,
                 "id", "password", "role", "registrationDate", "active");
-        User dbUser = this.updateUser(retrieverUser.getId(), user);
+        User dbUser = this.updateUser(retrieverUser, user);
         this.dataProcessingConsentService.create(dbUser, token, dataProcessingAccepted, promotionsAccepted, deviceInfo);
         if (profileChanged) {
             this.sendEmail(deviceInfo, dbUser);
@@ -97,8 +99,7 @@ public class UserService {
         }
     }
 
-    private User updateUser(UUID id, User user) {
-        User existing = this.readById(id);
+    private User updateUser(User existing, User user) {
         if (!existing.getMobile().equals(user.getMobile())) {
             this.assertNoExistByMobile(user.getMobile());
         }

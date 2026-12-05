@@ -122,6 +122,31 @@ class UserServiceIT {
     }
 
     @Test
+    @WithMockUser(roles = {"operator"})
+    void testOperatorCannotChangeAdminToCustomer() {
+        User admin = this.userService.readById(SeederForDev.ADMIN.getId());
+        admin.setRole(Role.CUSTOMER);
+        admin.setPassword(null);
+        assertThrows(ForbiddenException.class, () -> this.userService.update(admin.getId(), admin));
+        assertThat(this.userService.readById(admin.getId()).getRole()).isEqualTo(Role.ADMIN);
+    }
+
+    @Test
+    @WithMockUser(roles = {"admin"})
+    void testAdminCanChangeCustomerToOperator() {
+        User customer = this.userService.readByMobile(CUSTOMER_2_MOBILE);
+        customer.setPassword(null);
+        try {
+            customer.setRole(Role.OPERATOR);
+            this.userService.update(customer.getId(), customer);
+            assertThat(this.userService.readById(customer.getId()).getRole()).isEqualTo(Role.OPERATOR);
+        } finally {
+            customer.setRole(Role.CUSTOMER);
+            this.userService.update(customer.getId(), customer);
+        }
+    }
+
+    @Test
     @WithMockUser(username = MANAGER_MOBILE, roles = {"manager"})
     void testUpdateUser() {
         User oldUser = userService.readByMobile(CUSTOMER_2_MOBILE);
