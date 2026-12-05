@@ -99,6 +99,15 @@ class AccessLinkResourceFT {
     }
 
     @Test
+    void testFindByUnknownClient() {
+        ResponseEntity<AccessLinkResponseDto[]> response = this.httpRequestBuilder.get(ACCESS_LINKS)
+                .param("client", "ClienteInexistente").param("expired", false)
+                .role(ADMIN).exchange(AccessLinkResponseDto[].class);
+        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat(response.getBody()).isEmpty();
+    }
+
+    @Test
     void testDelete() {
         AccessLinkCreationDto accessLinkCreationDto = AccessLinkCreationDto.builder()
                 .mobile(SEEDED_MOBILE).scope("EDIT_PROFILE").build();
