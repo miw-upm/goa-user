@@ -1,5 +1,6 @@
 package es.upm.api.resources;
 
+import es.upm.api.infrastructure.support.LegalPolicy;
 import es.upm.api.infrastructure.support.LegalPolicyService;
 import es.upm.api.resources.dtos.DataProcessingConsentResponseDto;
 import es.upm.api.services.DataProcessingConsentService;
@@ -28,7 +29,7 @@ public class DataProcessingConsentResource {
 
     @PreAuthorize(Security.ALL)
     @GetMapping(POLICY)
-    public LegalPolicyService.LegalPolicy readCurrentPolicy() {
+    public LegalPolicy readCurrentPolicy() {
         return this.legalPolicyService.readCurrentPolicy();
     }
 

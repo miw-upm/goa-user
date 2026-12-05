@@ -37,7 +37,7 @@ public class HashService {
 
     public void assertMatches(String rawToken, String hashToken) {
         if (!this.passwordEncoder.matches(rawToken, hashToken)) {
-            throw new UnauthorizedException("Unauthorized. Token Invalid: " + rawToken + ", " + hashToken);
+            throw new UnauthorizedException("Token inválido");
         }
     }
 }

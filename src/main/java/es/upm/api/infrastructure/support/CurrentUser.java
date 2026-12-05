@@ -1,4 +1,4 @@
-package es.upm.api.configurations;
+package es.upm.api.infrastructure.support;
 
 import es.upm.api.data.entities.Role;
 import org.springframework.security.core.GrantedAuthority;

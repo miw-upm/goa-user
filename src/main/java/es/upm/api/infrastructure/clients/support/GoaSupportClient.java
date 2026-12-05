@@ -1,4 +1,4 @@
-package es.upm.api.infrastructure.clients.email;
+package es.upm.api.infrastructure.clients.support;
 
 import es.upm.api.configurations.FeignConfig;
 import es.upm.miw.mail.Email;

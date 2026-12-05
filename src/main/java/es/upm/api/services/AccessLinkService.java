@@ -81,11 +81,16 @@ public class AccessLinkService {
         if (criteria.all()) {
             return this.accessLinkRepository.findAllByOrderByCreatedAtDesc().stream();
         }
-        List<UUID> ids = criteria.getClient() != null
-                ? this.userRepository.findCustomersByText(criteria.getClient(), List.of(CUSTOMER)).stream().map(User::getId).toList()
-                : List.of();
+        List<UUID> ids = List.of();
+        String client = criteria.getClient();
+        if (client != null && !client.isBlank()) {
+            ids = this.userRepository.findCustomersByText(client, List.of(CUSTOMER)).stream().map(User::getId).toList();
+            if (ids.isEmpty()) {
+                return Stream.empty();
+            }
+        }
         return Boolean.FALSE.equals(criteria.getExpired())
-                ? this.accessLinkRepository.findActiveUsedByUserIdsAndScope(ids, criteria.getScope()).stream()
+                ? this.accessLinkRepository.findUnexpiredByUserIdsAndScope(ids, criteria.getScope()).stream()
                 : this.accessLinkRepository.findExpiredUnusedByUserIdsAndScope(ids, criteria.getScope()).stream();
     }
 

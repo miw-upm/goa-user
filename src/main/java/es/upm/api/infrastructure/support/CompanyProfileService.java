@@ -1,7 +1,7 @@
 package es.upm.api.infrastructure.support;
 
-import es.upm.api.infrastructure.clients.email.GoaSupportClient;
-import es.upm.api.infrastructure.clients.email.GoaSupportClient.CompanyProfile;
+import es.upm.api.infrastructure.clients.support.GoaSupportClient;
+import es.upm.api.infrastructure.clients.support.GoaSupportClient.CompanyProfile;
 import feign.FeignException;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.log4j.Log4j2;
