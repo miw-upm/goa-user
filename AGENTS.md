@@ -23,6 +23,33 @@ Microservicios -> Eureka (registro de instancias)
 El gateway usa el registro de Eureka para localizar el destino y le envia directamente la peticion HTTP.
 Los microservicios incorporan `goa-commons` como dependencia Maven.
 
+### Arquitectura de tres capas
+
+`goa-user` se utiliza en el máster como ejemplo de arquitectura de tres capas:
+
+- **Presentación** (`resources`): recibe las peticiones HTTP, valida los DTO de entrada, delega en los servicios y construye la respuesta.
+- **Negocio** (`services`): aplica las reglas de cada operación y coordina su ejecución. Por ejemplo, al actualizar una cuenta, comprueba los permisos sobre el rol actual y el solicitado.
+- **Persistencia** (`data.daos` y `data.entities`): los repositorios consultan y guardan en MongoDB los documentos representados por las entidades.
+
+## Flujos principales
+
+1. **Login y JWT.** Angular inicia el flujo OAuth2 Authorization Code con PKCE a traves del gateway.
+   El gateway quita `/api/goa-user` al enrutar y comunica ese prefijo mediante `X-Forwarded-Prefix`.
+   `goa-user` lo usa para que la redireccion al login conserve la ruta publica `/api/goa-user/login`.
+   Tras el login, Angular canjea el codigo en `/oauth2/token` a traves del gateway.
+   `goa-user` emite el JWT como servidor de autorizacion y lo valida como servidor de recursos en sus endpoints protegidos.
+
+2. **Llamadas a goa-support.** `FeignConfig` reenvia el JWT de la peticion en la cabecera `Authorization`.
+   Si el contexto carece de JWT, `TokenManager` proporciona un token de servicio obtenido con `client_credentials`.
+   `CompanyProfileService` lee el perfil de empresa bajo demanda y lo guarda en memoria durante 24 horas.
+   La primera consulta tras ese plazo intenta renovarlo. Si la renovacion falla, devuelve la ultima copia disponible.
+
+3. **Enlaces de acceso.** El cliente puede abrir un enlace sin iniciar sesion. Al crearlo, `goa-user` entrega
+   el token al solicitante y guarda su hash en MongoDB. Al consumirlo, `AccessLinkService` localiza el enlace
+   por `urlId`, verifica el token y comprueba el proposito (`scope`), la caducidad y los usos restantes.
+   Cada consumo aceptado descuenta un uso y registra la fecha. El token de la URL autoriza la operacion del enlace;
+   el JWT de servicio autentica la llamada interna entre microservicios.
+
 ## Estructura real del microservicio
 
 ```text
