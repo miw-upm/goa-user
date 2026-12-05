@@ -18,7 +18,7 @@ public class AccessLinkRepositoryCustomImpl implements AccessLinkRepositoryCusto
     private final MongoTemplate mongoTemplate;
 
     @Override
-    public List<AccessLink> findActiveUsedByUserIdsAndScope(List<UUID> userIds, String scope) {
+    public List<AccessLink> findUnexpiredByUserIdsAndScope(List<UUID> userIds, String scope) {
         Query query = new Query();
         query.addCriteria(Criteria.where("expiresAt").gte(LocalDateTime.now()));
         if (userIds != null && !userIds.isEmpty()) {

@@ -90,7 +90,7 @@ public class AccessLinkService {
             }
         }
         return Boolean.FALSE.equals(criteria.getExpired())
-                ? this.accessLinkRepository.findActiveUsedByUserIdsAndScope(ids, criteria.getScope()).stream()
+                ? this.accessLinkRepository.findUnexpiredByUserIdsAndScope(ids, criteria.getScope()).stream()
                 : this.accessLinkRepository.findExpiredUnusedByUserIdsAndScope(ids, criteria.getScope()).stream();
     }
 

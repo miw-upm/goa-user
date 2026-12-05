@@ -68,7 +68,7 @@ class UserServiceIT {
 
     @Test
     @WithMockUser(username = MANAGER_MOBILE, roles = {"manager"})
-    void testReadByIdOwnerUser() {
+    void testFindManagerByMobile() {
         UserFindCriteria criteria = new UserFindCriteria();
         criteria.setCustomer(MANAGER_MOBILE);
         List<User> users = this.userService.find(criteria).toList();
@@ -81,7 +81,7 @@ class UserServiceIT {
 
     @Test
     @WithMockUser(username = CUSTOMER_0_MOBILE, roles = {"customer"})
-    void testReadByIdOtherUser() {
+    void testCustomerCannotFindAnotherCustomerByMobile() {
         UserFindCriteria criteria = new UserFindCriteria();
         criteria.setCustomer(CUSTOMER_1_MOBILE);
         List<User> users = this.userService.find(criteria).toList();
