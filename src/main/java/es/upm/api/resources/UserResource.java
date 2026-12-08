@@ -14,6 +14,7 @@ import es.upm.miw.security.Security;
 import es.upm.miw.security.Validations;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotNull;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.log4j.Log4j2;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -32,6 +33,8 @@ public class UserResource {
     public static final String USERS = "/users";
     public static final String SCOPE_ID_ID_ID_TOKEN_ID = "/{scope}/{id}/{token}";
     public static final String PROVINCES = "/provinces";
+    public static final String EMPLOYEES = "/employees";
+    public static final String BATCH = "/batch";
     public static final String FULL = "/full";
     public static final String EDIT_PROFILE_LINK = "/edit-profile-link";
 
@@ -75,6 +78,21 @@ public class UserResource {
                 .map(UserDto::new)
                 .map(UserDto::ofSummary)
                 .toList();
+    }
+
+    @PreAuthorize(Security.ADMIN_MANAGER_LAWYER_OPERATOR)
+    @GetMapping(EMPLOYEES)
+    public List<UserDto> findActiveEmployees() {
+        return this.userService.findActiveEmployees().stream()
+                .map(UserDto::new)
+                .map(UserDto::ofBasic)
+                .toList();
+    }
+
+    @PreAuthorize(Security.ADMIN_MANAGER_LAWYER_OPERATOR)
+    @PostMapping(BATCH)
+    public List<UserDto> readByIds(@RequestBody List<@NotNull UUID> ids) {
+        return this.userService.readByIds(ids).stream().map(UserDto::new).toList();
     }
 
     @PreAuthorize(Security.ALL)

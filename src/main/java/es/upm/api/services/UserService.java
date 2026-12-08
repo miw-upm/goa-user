@@ -25,6 +25,7 @@ import java.util.List;
 import java.util.Objects;
 import java.util.UUID;
 import java.util.stream.Stream;
+import java.util.stream.Collectors;
 
 import static es.upm.api.data.entities.Role.CUSTOMER;
 
@@ -138,6 +139,19 @@ public class UserService {
         return this.decryptSensitiveFields(user);
     }
 
+    public List<User> readByIds(List<UUID> ids) {
+        var uniqueIds = ids.stream().distinct().toList();
+        var byId = this.userRepository.findAllById(uniqueIds).stream()
+                .collect(Collectors.toMap(User::getId, this::decryptSensitiveFields));
+        return uniqueIds.stream().map(id -> {
+            User user = byId.get(id);
+            if (user == null) {
+                throw new NotFoundException("The id don't exist: " + id);
+            }
+            return user;
+        }).toList();
+    }
+
     public User readByMobile(String mobile) {
         User user = this.userRepository.findByMobile(mobile)
                 .orElseThrow(() -> new NotFoundException("The mobile don't exists: " + mobile));
@@ -166,6 +180,10 @@ public class UserService {
                 });
     }
 
+    public List<User> findActiveEmployees() {
+        return this.userRepository.findUsers(null, true, List.of(Role.MANAGER, Role.OPERATOR, Role.LAWYER));
+    }
+
     public Stream<User> findAllFull() {
         return this.userRepository.findAll().stream()
                 .map(this::decryptSensitiveFields);
@@ -175,7 +193,14 @@ public class UserService {
         if (criteria.all()) {
             return this.userRepository.findByRoleIn(this.validRoles()).stream();
         }
-        return this.userRepository.findUsers(criteria.getCustomer(), criteria.getActive(), this.validRoles()).stream();
+        List<Role> roles = this.validRoles();
+        if (criteria.getRole() != null) {
+            if (!roles.contains(criteria.getRole())) {
+                return Stream.empty();
+            }
+            roles = List.of(criteria.getRole());
+        }
+        return this.userRepository.findUsers(criteria.getCustomer(), criteria.getActive(), roles).stream();
     }
 
     private Stream<User> restrictToCurrentCustomer(Stream<User> users) {
