@@ -17,6 +17,8 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.test.context.ActiveProfiles;
 
 import java.util.UUID;
+import java.util.List;
+import static es.upm.api.data.entities.Role.OPERATOR;
 import java.util.concurrent.ThreadLocalRandom;
 
 import static es.upm.api.data.entities.Role.ADMIN;
@@ -226,6 +228,52 @@ class UserResourceFT {
                 .isNotNull()
                 .isNotEmpty()
                 .allSatisfy(userDto -> assertThat(userDto.getMobile()).contains(SEEDED_USER_MOBILE));
+    }
+
+    @Test
+    void findsActiveCustomersWithCityAndRespectsCallerRoles() {
+        var inactive = UserDto.builder().mobile(randomMobile()).firstName("6000001")
+                .role(CUSTOMER).active(false).build();
+        assertThat(httpRequestBuilder.post(UserResource.USERS).role(ADMIN).body(inactive)
+                .exchange(Void.class).getStatusCode()).isEqualTo(HttpStatus.OK);
+        var customers = httpRequestBuilder.get(UserResource.USERS).role(ADMIN)
+                .param("customer", "6000001").param("role", "CUSTOMER").param("active", true)
+                .exchange(UserDto[].class);
+        assertThat(customers.getBody()).extracting(UserDto::getMobile)
+                .contains(SEEDED_USER_MOBILE).doesNotContain(inactive.getMobile(), "600000112");
+        assertThat(customers.getBody()).anySatisfy(user -> {
+            assertThat(user.getMobile()).isEqualTo(SEEDED_USER_MOBILE);
+            assertThat(user.getCity()).isEqualTo("Madrid");
+        });
+        var restricted = httpRequestBuilder.get(UserResource.USERS).role(OPERATOR)
+                .param("role", "MANAGER").exchange(UserDto[].class);
+        assertThat(restricted.getBody()).isEmpty();
+    }
+
+    @Test
+    void employeeSelectorListsOnlyAssignableActiveStaff() {
+        var inactive = UserDto.builder().mobile(randomMobile()).firstName("Inactive").role(OPERATOR).active(false).build();
+        assertThat(httpRequestBuilder.post(UserResource.USERS).role(ADMIN).body(inactive)
+                .exchange(Void.class).getStatusCode()).isEqualTo(HttpStatus.OK);
+        var result = httpRequestBuilder.get(UserResource.USERS + UserResource.EMPLOYEES)
+                .role(OPERATOR).exchange(tools.jackson.databind.JsonNode[].class);
+        assertThat(result.getBody()).allSatisfy(employee -> {
+            assertThat(employee.propertyNames()).containsOnly("id", "mobile", "firstName", "familyName");
+            assertThat(employee.hasNonNull("id")).isTrue();
+        }).extracting(employee -> employee.get("mobile").asString())
+                .contains("600000111", "600000112", "600000113")
+                .doesNotContain("6", SEEDED_USER_MOBILE, inactive.getMobile());
+    }
+
+    @Test
+    void batchReturnsSameUserAsIndividualRead() {
+        var individual = httpRequestBuilder.get(UserResource.USERS + MOBILE_PATH, SEEDED_USER_ID)
+                .role(OPERATOR).exchange(String.class);
+        var batch = httpRequestBuilder.post(UserResource.USERS + UserResource.BATCH)
+                .role(OPERATOR).body(List.of(SEEDED_USER_ID, SEEDED_USER_ID)).exchange(String.class);
+        assertThat(batch.getStatusCode()).isEqualTo(HttpStatus.OK);
+        var json = new tools.jackson.databind.ObjectMapper();
+        assertThat(json.readTree(batch.getBody())).isEqualTo(json.readTree("[" + individual.getBody() + "]"));
     }
 
     @Test

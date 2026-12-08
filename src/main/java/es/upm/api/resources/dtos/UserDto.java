@@ -65,13 +65,19 @@ public class UserDto {
         }
     }
 
-    public UserDto ofSummary() {
+    public UserDto ofBasic() {
         return UserDto.builder()
                 .id(this.id)
                 .mobile(this.mobile)
                 .firstName(this.firstName)
                 .familyName(this.familyName)
+                .build();
+    }
+
+    public UserDto ofSummary() {
+        return this.ofBasic().toBuilder()
                 .email(this.email)
+                .city(this.city)
                 .billable(this.billable)
                 .notes(this.notes)
                 .build();
@@ -80,7 +86,6 @@ public class UserDto {
     public UserDto ofProfile() {
         return this.ofSummary().toBuilder()
                 .address(this.getAddress())
-                .city(this.getCity())
                 .province(this.getProvince())
                 .postalCode(this.getPostalCode())
                 .identity(this.getIdentity())
