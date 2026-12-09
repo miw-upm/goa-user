@@ -78,6 +78,7 @@ public class UserDto {
         return this.ofBasic().toBuilder()
                 .email(this.email)
                 .city(this.city)
+                .province(this.province)
                 .billable(this.billable)
                 .notes(this.notes)
                 .build();
