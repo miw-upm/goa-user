@@ -258,11 +258,11 @@ class UserResourceFT {
         var result = httpRequestBuilder.get(UserResource.USERS + UserResource.EMPLOYEES)
                 .role(OPERATOR).exchange(tools.jackson.databind.JsonNode[].class);
         assertThat(result.getBody()).allSatisfy(employee -> {
-            assertThat(employee.propertyNames()).containsOnly("id", "mobile", "firstName", "familyName");
+            assertThat(employee.propertyNames()).contains("id", "mobile", "firstName").isSubsetOf("id", "mobile", "firstName", "familyName");
             assertThat(employee.hasNonNull("id")).isTrue();
         }).extracting(employee -> employee.get("mobile").asString())
-                .contains("600000111", "600000112", "600000113")
-                .doesNotContain("6", SEEDED_USER_MOBILE, inactive.getMobile());
+                .contains("6", "600000111", "600000112", "600000113")
+                .doesNotContain(SEEDED_USER_MOBILE, inactive.getMobile());
     }
 
     @Test

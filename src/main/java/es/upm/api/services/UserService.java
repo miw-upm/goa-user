@@ -181,7 +181,7 @@ public class UserService {
     }
 
     public List<User> findActiveEmployees() {
-        return this.userRepository.findUsers(null, true, List.of(Role.MANAGER, Role.OPERATOR, Role.LAWYER));
+        return this.userRepository.findUsers(null, true, List.of(Role.ADMIN, Role.MANAGER, Role.OPERATOR, Role.LAWYER));
     }
 
     public Stream<User> findAllFull() {
