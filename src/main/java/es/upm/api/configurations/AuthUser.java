@@ -8,8 +8,11 @@ import org.springframework.security.core.userdetails.UserDetails;
 
 import java.util.Collection;
 import java.util.List;
+import java.util.UUID;
 
 public class AuthUser implements UserDetails {
+    @Getter
+    private final UUID id;
     private final boolean enabled;
     private final String username;
     private final String password;
@@ -18,6 +21,7 @@ public class AuthUser implements UserDetails {
     private final Collection<? extends GrantedAuthority> authorities;
 
     public AuthUser(User user) {
+        this.id = user.getId();
         this.enabled = Boolean.TRUE.equals(user.getActive());
         this.username = user.getMobile();
         this.password = user.getPassword();

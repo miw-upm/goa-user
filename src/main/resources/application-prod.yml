@@ -44,3 +44,4 @@ springdoc:
 logging:
   level:
     es.upm.api: WARN
+    es.upm.api.configurations.LoginSuccessListener: INFO
