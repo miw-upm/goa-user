@@ -27,11 +27,11 @@ public class AdminUserInitializer implements ApplicationRunner {
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
 
-    @Value("${app.db.admin}")
+    @Value("${app.admin.username}")
     private String admin;
-    @Value("${app.db.mobile}")
+    @Value("${app.admin.mobile}")
     private String mobile;
-    @Value("${app.db.password}")
+    @Value("${app.admin.password}")
     private String password;
 
     @Override

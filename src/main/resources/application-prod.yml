@@ -1,34 +1,36 @@
 spring:
+  config:
+    import: "aws-parameterstore:/goa/${GOA_ENV}/"
   mongodb:
-    uri: ${MONGODB_URI}
+    uri: ${MONGODB_USER_URI}
   security:
     oauth2:
       authorizationserver:
         issuer-uri: ${BASE_URL}/api/goa-user
 
 app:
-  db:
-    mobile: ${DB_MOBILE}
-    password: ${DB_PASSWORD}
+  admin:
+    mobile: ${APP_ADMIN_MOBILE}
+    password: ${APP_ADMIN_PASSWORD}
   hosting: AWS
   oauth2:
     token-uri: ${BASE_URL}/api/goa-user/oauth2/token
     spa-client-id: spaClientId
     spa-login-redirect-uri: ${BASE_URL}/callback
     spa-logout-redirect-uri: ${BASE_URL}
-    api-client-id: ${API_CLIENT_ID}
-    api-client-secret: ${API_CLIENT_SECRET}
+    api-client-id: ${OAUTH2_API_CLIENT_ID}
+    api-client-secret: ${OAUTH2_API_CLIENT_SECRET}
     jwt:
       key-alias: goa-jwt
       key-id: goa-jwt-k1
       key-store-base64: ${JWT_KEYSTORE_BASE64}
-      key-store-password: ${JWT_STORE_PASSWORD}
-      key-password: ${JWT_KEY_PASSWORD}
+      key-store-password: ${JWT_KEYSTORE_PASSWORD}
+      key-password: ${JWT_PRIVATE_KEY_PASSWORD}
   crypto:
-    salt: ${APP_CRYPTO_SALT}
-    password: ${APP_CRYPTO_PASSWORD}
-#    previous-salt: ${APP_CRYPTO_PREVIOUS_SALT}
-#    previous-password: ${APP_CRYPTO_PREVIOUS_PASSWORD}
+    salt: ${ENCRYPTION_SALT}
+    password: ${ENCRYPTION_PASSWORD}
+#    previous-salt: ${ENCRYPTION_PREVIOUS_SALT}
+#    previous-password: ${ENCRYPTION_PREVIOUS_PASSWORD}
 
 eureka:
   client:
