@@ -251,7 +251,7 @@ public class SeederForDev implements ApplicationRunner {
     private final HashService hashService;
     private final EncryptionService encryptionService;
 
-    @Value("${app.db.password}")
+    @Value("${app.admin.password}")
     private String password;
 
     @Override
