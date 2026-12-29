@@ -75,11 +75,12 @@ public class UserService {
         }
         user.setRole(CUSTOMER);
         user.setActive(retrieverUser.getActive());
-        boolean profileChanged = !EqualsBuilder.reflectionEquals(retrieverUser, user,
-                "id", "password", "role", "registrationDate", "active");
+        boolean hasChanges = !EqualsBuilder.reflectionEquals(retrieverUser, user,
+                "id", "password", "role", "registrationDate", "active")
+                || this.dataProcessingConsentService.hasChanges(retrieverUser, dataProcessingAccepted, promotionsAccepted);
         User dbUser = this.updateUser(retrieverUser, user);
-        this.dataProcessingConsentService.create(dbUser, token, dataProcessingAccepted, promotionsAccepted, deviceInfo);
-        if (profileChanged) {
+        if (hasChanges) {
+            this.dataProcessingConsentService.create(dbUser, token, dataProcessingAccepted, promotionsAccepted, deviceInfo);
             this.sendEmail(deviceInfo, dbUser);
         }
         return dbUser;
