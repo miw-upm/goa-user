@@ -9,6 +9,25 @@ Esta version refleja el estado real del codigo (auditoria: 2026-12-05).
 - `DEBERIA`: recomendado, salvo razon tecnica explicita.
 - `PUEDE`: opcional.
 
+## Responsabilidades arquitectónicas
+
+Antes de editar, sigue la operación desde el consumidor hasta la persistencia. Identifica el microservicio dueño de la regla y reutiliza el caso de uso existente. Una regla debe tener una única implementación de referencia para todas las entradas. Angular presenta, recoge datos y puede anticipar errores. El servidor debe decidir y validar aunque se invoque directamente la API.
+
+- **Resource y DTO** reciben la petición, aplican la seguridad HTTP, validan estructura y formato, convierten los datos y devuelven la respuesta. Delega el caso de uso. Mantén fuera de esta capa los cálculos, las decisiones de estado y la persistencia.
+- **Service** coordina el caso de uso. Obtiene el actor y el estado vigente, comprueba los permisos sobre el recurso, invoca el modelo y coordina escrituras e integraciones. Si hay varios efectos, define cómo se manejan los fallos parciales y los reintentos.
+- **Reglas del dominio**. En esta arquitectura de tres capas, encapsula cálculos, invariantes y transiciones en métodos o políticas de la capa de negocio. Usa las entidades según la convención local. Mantén las decisiones independientes del transporte y de MongoDB.
+
+### Aplicación en goa-user
+
+- Conserva las tres capas de este repositorio. Los contratos de salida se apoyan en data.daos e infrastructure.clients. Sus implementaciones se ocupan de consultas, almacenamiento y comunicación externa. No introduzcas una segunda estructura de paquetes para renombrar estas responsabilidades.
+- La capa de negocio es la autoridad para roles asignables, cambios de perfil, consentimientos y uso de enlaces. Comprueba el rol persistido y el solicitado. Prueba también el consumo de enlaces caducados o agotados sin depender de controles de Angular.
+
+## Comprobación antes de entregar
+
+1. Comprueba que ninguna pantalla, DTO, plantilla o integración tenga que reproducir la regla. Reutiliza contratos compatibles. Justifica cualquier cambio de API o persistencia por una necesidad del caso de uso.
+2. Para cambios de comportamiento, prueba la regla aislada y el caso de uso sin Angular. Cubre éxito, rechazo y límites relevantes. En actualizaciones, contrasta los datos recibidos con el estado guardado. Verifica que un rechazo no deje efectos indebidos.
+3. Ejecuta las pruebas pertinentes del repositorio y revisa el diff. Informa de la capa responsable, la cobertura y las comprobaciones pendientes. Evita refactorizaciones o migraciones ajenas al encargo.
+
 ## Arquitectura general
 
 Sistema de microservicios con Eureka + API Gateway + servicios Spring Boot.
