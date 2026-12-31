@@ -29,6 +29,14 @@ public class DataProcessingConsentService {
     private final LegalPolicyService legalPolicyService;
     private final HashService hashService;
 
+    public boolean hasChanges(User signer, boolean dataProcessingAccepted, boolean promotionsAccepted) {
+        return this.dataProcessingConsentRepository.findFirstBySignerOrderBySignatureAtDesc(signer)
+                .map(last -> !Objects.equals(last.getDataProcessingAccepted(), dataProcessingAccepted)
+                        || !Objects.equals(last.getPromotionsAccepted(), promotionsAccepted)
+                        || !Objects.equals(last.getPolicyVersion(), this.legalPolicyService.currentPolicyVersion()))
+                .orElse(true);
+    }
+
     public void create(User signer, String signatureToken, boolean dataProcessingAccepted, boolean promotionsAccepted,
                        DeviceInfo deviceInfo) {
         DataProcessingConsent consent = DataProcessingConsent.builder()

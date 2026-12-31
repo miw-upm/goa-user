@@ -73,6 +73,10 @@ public class AccessLinkService {
                 .orElseThrow(() -> new NotFoundException("The id don't exist: " + id));
     }
 
+    public long deleteExpired() {
+        return accessLinkRepository.deleteByExpiresAtBefore(LocalDateTime.now());
+    }
+
     public void delete(UUID id) {
         accessLinkRepository.deleteById(id);
     }
